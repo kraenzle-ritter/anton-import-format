@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.12.0 — protection period, status, detail and location (2026-12-04)
+
+Additive minor: four optional fields on entries. `period_of_protection`, `status_of_description` and `detail_of_description` name a term by its name; `location` names a location by the labels of its path, root first. Anton's native round trip lost them until Anton v0.133.0, which carries them; this version declares what it writes (anton#897).
+
+**Not silently backward-compatible on the consumer side.** An importer that does not read v0.12 drops the fields through `additionalProperties`. Producers write them only to a consumer that reports it reads v0.12 (see `docs/producers.md`).
+
+### Added
+
+- **`period_of_protection`**, **`status_of_description`**, **`detail_of_description`** on `CollectionEntry` and `RecordEntry`: a non-empty string, the term's name. The consumer looks it up and does not create it.
+- **`location`** on both entries, `$defs/Location`: `path` required, a non-empty list of non-empty labels, root first.
+- `SchemaLoader::SCHEMA_ID` and the schema `$id` bumped to `0.12`.
+- `ValidatorTest`: the four fields on a record and a collection, eight malformed ones.
+
 ## v0.11.0 — labels of controlled terms (2026-11-21)
 
 Additive minor: `object_type` declared on entries, and an optional top-level `terms` list beside `entries`. Entries name a controlled term by taxonomy and name (`object_type`, `term_values`); `terms` carries its labels, so a consumer that lacks the term creates it labelled as the producer had it, translations and plurals included. Without it, Anton's native round trip into a fresh installation labelled a missing object type with its bare name (anton#861).

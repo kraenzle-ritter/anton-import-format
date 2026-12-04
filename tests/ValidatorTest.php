@@ -109,7 +109,7 @@ final class ValidatorTest extends TestCase
     public function test_no_version_warning_when_versions_match(): void
     {
         $result = $this->validator->validateWithVersionWarning([
-            'version' => '0.11',
+            'version' => '0.12',
             'tenant' => 'x',
             'generator' => 'y',
             'entries' => [],
@@ -199,6 +199,69 @@ final class ValidatorTest extends TestCase
             ]],
             'terms' => $terms,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    private function documentWithAccessFields(array $fields, string $type = 'record'): array
+    {
+        return [
+            'version' => '0.12',
+            'tenant' => null,
+            'generator' => 'anton@0.134.0',
+            'entries' => [[
+                'uuid' => '99999999-9999-9999-9999-999999999991',
+                'type' => $type,
+                'title' => ['de' => 'Akten'],
+                ...$fields,
+            ]],
+        ];
+    }
+
+    /**
+     * v0.12 — protection period, status, detail and location (anton#897).
+     */
+    public function test_access_status_and_location_are_valid(): void
+    {
+        $fields = [
+            'period_of_protection' => '30 Jahre',
+            'status_of_description' => 'final',
+            'detail_of_description' => 'partial',
+            'location' => ['path' => ['Magazin 1', 'Regal 4', 'Fach 2']],
+        ];
+
+        foreach (['record', 'collection'] as $type) {
+            $result = $this->validator->validate($this->documentWithAccessFields($fields, $type));
+
+            $this->assertTrue($result->valid, $type.': '.json_encode($result->toArray()));
+        }
+    }
+
+    /**
+     * @dataProvider malformedAccessFieldProvider
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public function test_malformed_access_status_and_location_are_invalid(array $fields): void
+    {
+        $this->assertFalse($this->validator->validate($this->documentWithAccessFields($fields))->valid);
+    }
+
+    /**
+     * @return iterable<string, array{0: array<string, mixed>}>
+     */
+    public static function malformedAccessFieldProvider(): iterable
+    {
+        yield 'empty protection period' => [['period_of_protection' => '']];
+        yield 'protection period as an id' => [['period_of_protection' => 3]];
+        yield 'empty status' => [['status_of_description' => '']];
+        yield 'detail as an object' => [['detail_of_description' => ['name' => 'partial']]];
+        yield 'location as text' => [['location' => 'Magazin 1']];
+        yield 'location without a path' => [['location' => ['label' => 'Magazin 1']]];
+        yield 'location with an empty path' => [['location' => ['path' => []]]];
+        yield 'location with an empty step' => [['location' => ['path' => ['Magazin 1', '']]]];
     }
 
     /**

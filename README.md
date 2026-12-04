@@ -136,6 +136,10 @@ Each entry is a `collection` or `record` and includes (among others):
 
 `terms` (v0.11), beside `entries`: the labels of the controlled terms that entries name by taxonomy and name, the object type (`object_type`) and termselect values (`term_values`). Each has `taxonomy` and `name`, optionally `label` and `plural` per locale. See [docs/producers.md](docs/producers.md#labels-of-controlled-terms-v011).
 
+### Protection period, status, detail and location
+
+`period_of_protection`, `status_of_description`, `detail_of_description` (v0.12) on an entry: the name of a term in the consumer's list, looked up and not created. `location` (v0.12): `{path: [...]}`, the labels of the location and its ancestors, root first; missing steps are created. See [docs/producers.md](docs/producers.md#protection-period-status-detail-and-location-v012).
+
 ### References to other AntonObjects
 
 Use `parent` or any other object-reference slot with the resolution order

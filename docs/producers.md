@@ -228,6 +228,23 @@ An entry names its object type by the term's name (`"object_type": "Brief"`), a 
 
 **Write this field only to a consumer that reads it.** An importer before v0.11 ignores `terms`. A producer writes it only when `reads` on `GET /api/import-format` is 0.11 or later.
 
+### Protection period, status, detail and location (v0.12)
+
+Four optional fields on an entry, for what an archive keeps about access and custody (anton#897):
+
+```json
+"period_of_protection": "30 Jahre",
+"status_of_description": "final",
+"detail_of_description": "partial",
+"location": { "path": ["Magazin 1", "Regal 4", "Fach 2"] }
+```
+
+The three terms go by name, as `object_type` does. The consumer looks a name up in its own list and does not create it: the years of a protection period are the archive's own, and a status or detail it does not know is left empty and logged, not made up. `terms` does not apply to them.
+
+`location.path` names the location and its ancestors by their labels, root first, in the producer's first content language. The consumer finds each step under the one before, by its label in any language, and creates the steps it lacks.
+
+**Write these fields only to a consumer that reads them.** An importer before v0.12 ignores them. A producer writes them only when `reads` on `GET /api/import-format` is 0.12 or later. Anton reads them in its native round trip (`anton:export-native` → `anton:import-native`) since Anton v0.133.0; its SIP import does not take them.
+
 ## What producers MAY skip
 
 - `tenant` (set to `null` or omit entirely if unknown).

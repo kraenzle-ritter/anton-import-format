@@ -16,7 +16,7 @@ use RuntimeException;
  */
 final class SchemaLoader
 {
-    public const SCHEMA_ID = 'https://kraenzle-ritter.ch/schemas/anton-import/0.11/schema.json';
+    public const SCHEMA_ID = 'https://kraenzle-ritter.ch/schemas/anton-import/0.12/schema.json';
 
     private static ?OpisValidator $validator = null;
 
