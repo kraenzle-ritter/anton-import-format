@@ -109,7 +109,7 @@ final class ValidatorTest extends TestCase
     public function test_no_version_warning_when_versions_match(): void
     {
         $result = $this->validator->validateWithVersionWarning([
-            'version' => '0.12',
+            'version' => '0.13',
             'tenant' => 'x',
             'generator' => 'y',
             'entries' => [],
@@ -217,6 +217,75 @@ final class ValidatorTest extends TestCase
                 'title' => ['de' => 'Akten'],
                 ...$fields,
             ]],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    private function documentOfWholeArchive(array $fields): array
+    {
+        return ['version' => '0.13', 'tenant' => null, 'generator' => 'anton@0.140.0', 'entries' => [], ...$fields];
+    }
+
+    /**
+     * v0.13 — authority records no entry names (anton#932), and what the
+     * round trip carries of files and links (anton#298).
+     */
+    public function test_authorities_beside_the_entries_are_valid(): void
+    {
+        $result = $this->validator->validate($this->documentOfWholeArchive([
+            'authorities' => [
+                ['entity' => 'place', 'authority' => ['label' => ['de' => 'Altdorf'], 'uuid' => '55555555-5555-5555-5555-555555555555', 'match_by' => 'uuid']],
+                ['entity' => 'keyword', 'authority' => ['label' => ['de' => 'Negativ']]],
+                ['entity' => 'actor', 'authority' => ['label' => ['de' => 'unbekannt'], 'unknown' => true]],
+                ['entity' => 'actor', 'authority' => ['label' => ['de' => 'Muster, Anna'], 'links' => [
+                    ['provider' => 'wikipedia-de', 'url' => 'https://de.wikipedia.org/wiki/Anna_Muster'],
+                    ['url' => 'http://example.org/anna'],
+                ]]],
+            ],
+            'entries' => [[
+                'uuid' => '99999999-9999-9999-9999-999999999991', 'type' => 'record', 'title' => ['de' => 'Plan'],
+                'files' => [['name' => 'q_1-0001', 'mime_type' => 'image/tiff', 'md5sum' => str_repeat('a', 32), 'private_media' => false, 'dont_show_in_gallery' => true, 'original_name' => 'IMG_0012.tif']],
+            ]],
+        ]));
+
+        $this->assertTrue($result->valid, (string) json_encode($result->toArray()));
+    }
+
+    /**
+     * @dataProvider malformedWholeArchives
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public function test_malformed_authorities_links_and_file_marks_are_invalid(array $fields): void
+    {
+        $this->assertFalse($this->validator->validate($this->documentOfWholeArchive($fields))->valid);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function malformedWholeArchives(): array
+    {
+        $named = fn (array $more): array => ['authorities' => [['entity' => 'actor', 'authority' => ['label' => ['de' => 'Muster, Anna']] + $more]]];
+        $file = fn (array $more): array => ['entries' => [[
+            'uuid' => '99999999-9999-9999-9999-999999999991', 'type' => 'record', 'title' => ['de' => 'Plan'],
+            'files' => [['name' => 'a', 'mime_type' => 'image/tiff', 'md5sum' => str_repeat('a', 32)] + $more],
+        ]]];
+
+        return [
+            'no list' => [['authorities' => ['entity' => 'actor']]],
+            'a record is no authority' => [['authorities' => [['entity' => 'object', 'authority' => ['label' => ['de' => 'x']]]]]],
+            'without its entity' => [['authorities' => [['authority' => ['label' => ['de' => 'x']]]]]],
+            'without the authority' => [['authorities' => [['entity' => 'actor']]]],
+            'by id' => [['authorities' => [['entity' => 'actor', 'authority' => ['id' => 4]]]]],
+            'a link without an address' => [$named(['links' => [['provider' => 'wikipedia-de']]])],
+            'a link that is none' => [$named(['links' => [['url' => 'javascript:alert(1)']]])],
+            'unknown that is no yes or no' => [$named(['unknown' => 'vielleicht'])],
+            'a lock that is no yes or no' => [$file(['private_media' => 'ja'])],
+            'an empty original name' => [$file(['original_name' => ''])],
         ];
     }
 

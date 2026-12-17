@@ -245,6 +245,26 @@ The three terms go by name, as `object_type` does. The consumer looks a name up 
 
 **Write these fields only to a consumer that reads them.** An importer before v0.12 ignores them. A producer writes them only when `reads` on `GET /api/import-format` is 0.12 or later. Anton reads them in its native round trip (`anton:export-native` → `anton:import-native`) since Anton v0.133.0; its SIP import does not take them.
 
+### Authority records no entry names (v0.13)
+
+An archive holds keywords, actors and places that no record uses yet, or no longer. The export of a whole archive lists them in a top-level `authorities` list, in the inline form of an entry (anton#932):
+
+```json
+"authorities": [
+  { "entity": "place", "authority": { "uuid": "…", "label": { "de": "Altdorf" }, "match_by": "uuid", "on_not_found": "create" } }
+]
+```
+
+What an entry or a relation already names is not repeated here. The consumer finds or creates each record and links it to nothing. The export of a part of an archive leaves the list out.
+
+More fields for the round trip (anton#298):
+
+- On a file: `private_media` (locked or not), `dont_show_in_gallery` and `original_name`, the name it was first delivered under. Write `private_media` for every file, also when it is `false`: left out, it means that the producer does not say.
+- On an inline authority: `links`, `[{provider, url}]`, for links that carry no identifier. `resources` stays for identifiers, by which a consumer looks the record up.
+- On an inline authority: `unknown: true` for the record that stands for «not known». Every installation has one with a uuid of its own; the consumer takes its own instead of creating a second.
+
+**Write these fields only to a consumer that reads them.** An importer before v0.13 ignores them. A producer writes them only when `reads` on `GET /api/import-format` is 0.13 or later. Anton reads them in its native round trip; its SIP import does not take them.
+
 ## What producers MAY skip
 
 - `tenant` (set to `null` or omit entirely if unknown).

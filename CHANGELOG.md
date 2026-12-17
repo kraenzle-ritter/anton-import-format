@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.13.0 — authority records no entry names (2026-12-17)
+
+Additive minor: an optional top-level `authorities` list beside `entries`. Anton's export of a whole archive carried an actor, a place or a keyword only where a record or a relation names it; the unused ones were lost with their notes and identifiers (anton#932). Declares besides what the native round trip carries of files and links since anton#298.
+
+**Not silently backward-compatible on the consumer side.** An importer that does not read v0.13 drops the fields through `additionalProperties`, and with `private_media` the lock of a file. Producers write them only to a consumer that reports it reads v0.13 (see `docs/producers.md`).
+
+### Added
+
+- **`authorities`** at the top level, `$defs/AuthorityRecord`: `entity` (`keyword`, `actor`, `place`) and `authority` (the inline form) required.
+- **`private_media`**, **`dont_show_in_gallery`** (boolean) and **`original_name`** on `File`. A missing `private_media` means unknown, not open.
+- **`links`** on inline authority specs, `$defs/AuthorityLink`: `url` required, `provider` optional.
+- **`unknown`** (boolean) on inline authority specs: the record stands for «not known»; a consumer takes its own.
+- `SchemaLoader::SCHEMA_ID` and the schema `$id` bumped to `0.13`.
+- `ValidatorTest`: the new fields, ten malformed ones.
+
 ## v0.12.0 — protection period, status, detail and location (2026-12-04)
 
 Additive minor: four optional fields on entries. `period_of_protection`, `status_of_description` and `detail_of_description` name a term by its name; `location` names a location by the labels of its path, root first. Anton's native round trip lost them until Anton v0.133.0, which carries them; this version declares what it writes (anton#897).

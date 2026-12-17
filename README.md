@@ -140,6 +140,10 @@ Each entry is a `collection` or `record` and includes (among others):
 
 `period_of_protection`, `status_of_description`, `detail_of_description` (v0.12) on an entry: the name of a term in the consumer's list, looked up and not created. `location` (v0.12): `{path: [...]}`, the labels of the location and its ancestors, root first; missing steps are created. See [docs/producers.md](docs/producers.md#protection-period-status-detail-and-location-v012).
 
+### Authority records no entry names
+
+`authorities` (v0.13), beside `entries`: keywords, actors and places that neither an entry nor a relation names, each `{entity, authority}`. Only for the export of a whole archive. See [docs/producers.md](docs/producers.md#authority-records-no-entry-names-v013).
+
 ### References to other AntonObjects
 
 Use `parent` or any other object-reference slot with the resolution order
